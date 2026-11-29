@@ -228,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "gui":
         from gtbook_cc.ui.application import main as gui_main
 
-        return gui_main()
+        return gui_main([sys.argv[0]])
 
     return 1
 

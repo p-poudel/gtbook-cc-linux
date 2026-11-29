@@ -27,14 +27,15 @@ class GTBookMainWindow(Adw.ApplicationWindow):
         self,
         app: Adw.Application,
         send_cmd: Callable[[str, dict[str, Any]], Any],
+        hide_on_close: bool = False,
     ) -> None:
         super().__init__(application=app, title="GT Book Control Center")
         self.send_cmd = send_cmd
         self.set_default_size(1060, 720)
         self.set_size_request(360, 520)
 
-        # Close hides to tray instead of killing background daemon
-        self.set_hide_on_close(True)
+        # Only hide to tray if an embedded daemon is tied to this GUI process
+        self.set_hide_on_close(hide_on_close)
 
         self.split_view = Adw.NavigationSplitView()
         self.set_content(self.split_view)

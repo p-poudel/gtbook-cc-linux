@@ -39,13 +39,24 @@ class GTBookControlApp(Adw.Application):
             return self._embedded_daemon.handle_command(cmd, payload)
 
     def do_activate(self) -> None:
-        if not is_daemon_running() and self._embedded_daemon is None:
-            self._embedded_daemon = GTBookDaemon()
-            self._embedded_daemon.start()
+        try:
+            if not is_daemon_running() and self._embedded_daemon is None:
+                self._embedded_daemon = GTBookDaemon()
+                self._embedded_daemon.start()
 
-        if self._window is None:
-            self._window = GTBookMainWindow(self, self._send_cmd)
-        self._window.present()
+            if self._window is None:
+                self._window = GTBookMainWindow(
+                    self,
+                    self._send_cmd,
+                    hide_on_close=self._embedded_daemon is not None,
+                )
+            self._window.set_visible(True)
+            self._window.present()
+        except Exception:
+            import traceback
+
+            traceback.print_exc()
+            self.quit()
 
     def do_shutdown(self) -> None:
         if self._embedded_daemon is not None:
@@ -56,7 +67,8 @@ class GTBookControlApp(Adw.Application):
 
 def main(argv: list[str] | None = None) -> int:
     app = GTBookControlApp()
-    return app.run(sys.argv if argv is None else argv)
+    args = [sys.argv[0]] if argv is None else list(argv)
+    return app.run(args)
 
 
 if __name__ == "__main__":

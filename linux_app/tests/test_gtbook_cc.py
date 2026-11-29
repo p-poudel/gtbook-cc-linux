@@ -464,6 +464,18 @@ class TestDaemonAndIpc(unittest.TestCase):
             del_res = daemon.handle_command("delete_game_profile", {"process_key": "testgame.bin"})
             self.assertTrue(del_res["removed"])
 
+    def test_cli_gui_strips_subcommand_arg(self) -> None:
+        import types
+        from gtbook_cc import cli
+
+        received: list[list[str] | None] = []
+        fake_mod = types.ModuleType("gtbook_cc.ui.application")
+        fake_mod.main = lambda argv=None: (received.append(argv), 0)[1]  # type: ignore[attr-defined]
+        with mock.patch.dict(sys.modules, {"gtbook_cc.ui.application": fake_mod}):
+            rc = cli.main(["gui"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(received, [[sys.argv[0]]])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
