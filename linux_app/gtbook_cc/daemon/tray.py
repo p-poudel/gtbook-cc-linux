@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 
@@ -51,7 +52,12 @@ def main() -> int:
         item.connect("activate", callback)
         menu.append(item)
 
-    add_item("Open Control Center", lambda *_: subprocess.Popen([sys.executable, "-m", "gtbook_cc.ui.application"]))
+    def _open_gui(*_) -> None:
+        exe = shutil.which("gtbook-cc-gui")
+        cmd = [exe] if exe else [sys.executable, "-m", "gtbook_cc.ui.application"]
+        subprocess.Popen(cmd, start_new_session=True)
+
+    add_item("Open Control Center", _open_gui)
     menu.append(Gtk.SeparatorMenuItem())
 
     add_item("Mode: Quiet", lambda *_: _send("set_mode", {"mode": "quiet"}))

@@ -21,7 +21,7 @@ class GTBookControlApp(Adw.Application):
     def __init__(self) -> None:
         super().__init__(
             application_id=__app_id__,
-            flags=Gio.ApplicationFlags.FLAGS_NONE,
+            flags=Gio.ApplicationFlags.NON_UNIQUE,
         )
         self._embedded_daemon: GTBookDaemon | None = None
         self._window: GTBookMainWindow | None = None
@@ -40,6 +40,15 @@ class GTBookControlApp(Adw.Application):
 
     def do_activate(self) -> None:
         try:
+            if not hasattr(Adw, "NavigationSplitView"):
+                ver = f"{Adw.get_major_version()}.{Adw.get_minor_version()}.{Adw.get_micro_version()}"
+                print(
+                    f"gtbook-cc-gui requires Libadwaita >= 1.4 (found {ver}).",
+                    file=sys.stderr,
+                )
+                self.quit()
+                return
+
             if not is_daemon_running() and self._embedded_daemon is None:
                 self._embedded_daemon = GTBookDaemon()
                 self._embedded_daemon.start()
