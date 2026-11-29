@@ -52,6 +52,8 @@ from gtbook_cc.plugins.manager import PluginManager
 from gtbook_cc.security.encrypted_log import EncryptedDiagnosticLogger, LogIntegrityError
 from gtbook_cc.security.permissions import (
     PermissionErrorDetail,
+    audit_hardware_paths,
+    check_group_membership,
     safe_resolve_within,
     validate_ec_write_address,
 )
@@ -122,6 +124,14 @@ class TestSecurityAndEncryptedLogs(unittest.TestCase):
             self.assertTrue(str(safe).startswith(str(base.resolve())))
             with self.assertRaises(PermissionErrorDetail):
                 safe_resolve_within(base, "../etc/passwd")
+
+    def test_permission_denied_parent_dir_does_not_crash(self) -> None:
+        with mock.patch("gtbook_cc.security.permissions.os.stat", side_effect=PermissionError(13, "Permission denied")):
+            status = check_group_membership()
+            self.assertEqual(status.device_checks["/sys/kernel/debug/ec/ec0/io"], "permission denied")
+        with mock.patch.object(Path, "stat", side_effect=PermissionError(13, "Permission denied")):
+            audit = audit_hardware_paths(["/sys/kernel/debug/ec/ec0/io"])
+            self.assertEqual(audit, [("/sys/kernel/debug/ec/ec0/io", False, "permission denied")])
 
     def test_encrypted_log_roundtrip_and_tamper_detection(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

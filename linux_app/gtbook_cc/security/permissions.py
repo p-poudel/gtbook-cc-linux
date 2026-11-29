@@ -130,12 +130,21 @@ def check_group_membership(group_name: str = __hardware_group__) -> GroupStatus:
 
     checks: dict[str, str] = {}
     for path in ("/proc/acpi/call", "/sys/kernel/debug/ec/ec0/io", "/dev/ttyS4", "/dev/uinput"):
-        p = Path(path)
-        if not p.exists():
+        try:
+            os.stat(path)
+        except FileNotFoundError:
             checks[path] = "not present"
-        elif os.access(p, os.R_OK | os.W_OK):
+            continue
+        except PermissionError:
+            checks[path] = "permission denied"
+            continue
+        except OSError:
+            checks[path] = "not present"
+            continue
+
+        if os.access(path, os.R_OK | os.W_OK):
             checks[path] = "read-write ok"
-        elif os.access(p, os.R_OK):
+        elif os.access(path, os.R_OK):
             checks[path] = "read-only"
         else:
             checks[path] = "permission denied"
@@ -152,18 +161,27 @@ def check_group_membership(group_name: str = __hardware_group__) -> GroupStatus:
 
 
 def ensure_safe_permissions(path: Path, mode: int = 0o600) -> None:
-    if path.exists():
-        os.chmod(path, mode)
+    try:
+        if path.exists():
+            os.chmod(path, mode)
+    except OSError:
+        pass
 
 
 def audit_hardware_paths(paths: Iterable[str]) -> list[tuple[str, bool, str]]:
     results = []
     for raw in paths:
-        p = Path(raw)
-        if not p.exists():
+        try:
+            st = Path(raw).stat()
+        except FileNotFoundError:
             results.append((raw, False, "missing"))
             continue
-        st = p.stat()
+        except PermissionError:
+            results.append((raw, False, "permission denied"))
+            continue
+        except OSError as exc:
+            results.append((raw, False, str(exc)))
+            continue
         world_writable = bool(st.st_mode & 0o002)
         group_name = grp.getgrgid(st.st_gid).gr_name
         results.append(
