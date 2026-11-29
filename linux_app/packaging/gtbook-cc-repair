@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Root helper invoked via Polkit (io.github.gtbook.ControlCenter.repair-permissions)
+# 1. Default: repair /proc/acpi/call, /sys/kernel/debug/ec/ec0/io, and /dev/uinput group permissions.
+# 2. --hwdb-append: validate and append a sanitized systemd-hwdb evdev scancode rule.
+
+if [[ "${1:-}" == "--hwdb-append" ]]; then
+  RULE="$(cat)"
+  if ! grep -qE '^evdev:(name:|atkbd:)' <<< "${RULE}" || ! grep -qE '^ KEYBOARD_KEY_[0-9a-f]+=(prog[1-3]|f1[3-8])$' <<< "${RULE}"; then
+    echo "Refusing invalid hwdb snippet" >&2
+    exit 1
+  fi
+  HWDB_FILE="/etc/udev/hwdb.d/99-gtbook-keys-custom.hwdb"
+  printf '\n%s\n' "${RULE}" >> "${HWDB_FILE}"
+  chmod 0644 "${HWDB_FILE}"
+  systemd-hwdb update
+  udevadm trigger --subsystem-match=input || true
+  exit 0
+fi
+
+chgrp gtbook /proc/acpi/call 2>/dev/null || true
+chmod 0660 /proc/acpi/call 2>/dev/null || true
+if [[ -e /sys/kernel/debug/ec/ec0/io ]]; then
+  chgrp gtbook /sys/kernel/debug/ec/ec0/io 2>/dev/null || true
+  chmod 0640 /sys/kernel/debug/ec/ec0/io 2>/dev/null || true
+fi
+if [[ -e /dev/uinput ]]; then
+  chgrp gtbook /dev/uinput 2>/dev/null || true
+  chmod 0660 /dev/uinput 2>/dev/null || true
+fi

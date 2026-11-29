@@ -1,0 +1,23 @@
+# Infinix GT Book (GL613 / BYD N16) hardware permission rules for 'gtbook' group.
+# Grants 0660 group access instead of world-writable 0666.
+
+# BYD USB HID Keyboard / Controller (340E:8002)
+SUBSYSTEM=="usb", ATTR{idVendor}=="340e", ATTR{idProduct}=="8002", GROUP="gtbook", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="340e", ATTRS{idProduct}=="8002", GROUP="gtbook", MODE="0660", TAG+="uaccess"
+
+# Rear Mecha Bar UART (SerialIoUart1 / ttyS4 / CH340 USB-Serial)
+KERNEL=="ttyS4", GROUP="gtbook", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", GROUP="gtbook", MODE="0660", TAG+="uaccess"
+
+# Panel Backlight Control
+SUBSYSTEM=="backlight", ACTION=="add", RUN+="/bin/chgrp gtbook /sys/class/backlight/%k/brightness", RUN+="/bin/chmod 0660 /sys/class/backlight/%k/brightness"
+
+# Keyboard / WMI / BYD Extra Hotkey Event Nodes (read-only 0640 for gtbook group)
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="*Keyboard*", GROUP="gtbook", MODE="0640"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="*BYD*", GROUP="gtbook", MODE="0640"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="*WMI*hotkeys*", GROUP="gtbook", MODE="0640"
+
+# Virtual Input (/dev/uinput) so gtbook-ccd can swallow OS lock/sleep keys on extra hardware buttons
+KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="gtbook", MODE="0660", TAG+="uaccess"
+
+

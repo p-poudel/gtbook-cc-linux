@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=GT Book Control Center Tray
+Comment=Background tray quick controls for Infinix GT Book
+Exec=gtbook-cc-tray
+Icon=io.github.gtbook.ControlCenter
+Terminal=false
+Type=Application
+X-GNOME-Autostart-enabled=true

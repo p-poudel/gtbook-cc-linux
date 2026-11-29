@@ -1,0 +1,11 @@
+# Infinix GT Book (GL613 / BYD N16) extra-key scancode mapping template for systemd-hwdb.
+# Common AT Translated Set 2 / WMI scancodes emitted by laptop extra keys on Infinix / Tongfang / BYD chassis.
+# If your unit emits a different raw scancode, run `gtbook-cc keys --listen` or use Extra Keys -> Capture Key.
+
+evdev:atkbd:dmi:bvn*:bvr*:bd*:svnInfinix*:pn*GT*:pvr*
+ KEYBOARD_KEY_f7=prog1
+ KEYBOARD_KEY_f8=prog2
+ KEYBOARD_KEY_f9=prog3
+ KEYBOARD_KEY_e073=prog1
+ KEYBOARD_KEY_e074=prog2
+ KEYBOARD_KEY_e075=prog3

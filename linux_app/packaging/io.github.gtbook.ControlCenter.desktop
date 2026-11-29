@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=GT Book Control Center
+Comment=Thermal, Fan Curve, Keyboard RGB, Rear Mecha Bar, and Power Control for Infinix GT Book
+Exec=gtbook-cc-gui
+Icon=io.github.gtbook.ControlCenter
+Terminal=false
+Type=Application
+Categories=System;Settings;HardwareSettings;
+Keywords=infinix;gtbook;fan;rgb;mecha;performance;
+StartupNotify=true

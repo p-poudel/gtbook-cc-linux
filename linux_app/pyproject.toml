@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gtbook-cc"
+version = "1.0.0"
+description = "Unified GTK4/Libadwaita Linux Control Center for Infinix GT Book (GL613 / BYD N16)"
+readme = "DOCUMENTATION.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "PyGObject>=3.44.0",
+    "pyserial>=3.5",
+    "pyusb>=1.2.1",
+    "psutil>=5.9.5",
+    "cryptography>=41.0.0",
+]
+
+[project.optional-dependencies]
+audio = ["numpy>=1.24.0"]
+nvml = ["nvidia-ml-py>=12.535.0"]
+dev = ["pytest>=7.4.0"]
+
+[project.scripts]
+gtbook-cc = "gtbook_cc.cli:main"
+gtbook-cc-gui = "gtbook_cc.ui.application:main"
+gtbook-ccd = "gtbook_cc.daemon.service:main"
+gtbook-cc-tray = "gtbook_cc.daemon.tray:main"
+
+[tool.setuptools.packages.find]
+include = ["gtbook_cc*"]

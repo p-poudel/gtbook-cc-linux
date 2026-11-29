@@ -1,0 +1,13 @@
+[Unit]
+Description=Configure gtbook group permissions for Infinix GT Book ACPI & EC interfaces
+After=systemd-modules-load.service sys-kernel-debug.mount
+ConditionPathExists=/proc/acpi/call
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'if [ -e /proc/acpi/call ]; then chgrp gtbook /proc/acpi/call && chmod 0660 /proc/acpi/call; fi'
+ExecStart=/bin/sh -c 'if [ -e /sys/kernel/debug/ec/ec0/io ]; then chgrp gtbook /sys/kernel/debug/ec/ec0/io && chmod 0640 /sys/kernel/debug/ec/ec0/io; fi'
+
+[Install]
+WantedBy=multi-user.target
