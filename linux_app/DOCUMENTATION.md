@@ -41,7 +41,8 @@ sudo apt install python3 python3-pip python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 \
 ```bash
 sudo dnf install python3 python3-gobject gtk4 libadwaita libayatana-appindicator-gtk3 \
   python3-pyserial python3-pyusb python3-psutil python3-cryptography \
-  brightnessctl power-profiles-daemon
+  brightnessctl
+# Fedora 41+ uses tuned-ppd (which provides ppd-service / powerprofilesctl) by default.
 # Note: install acpi_call kernel module via COPR or build from source if Secure Boot is disabled.
 ```
 
