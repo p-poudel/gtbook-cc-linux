@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 022
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "Please run with sudo: sudo ./scripts/install.sh"
@@ -14,6 +15,10 @@ fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET_HOME="$(getent passwd "${TARGET_USER}" | cut -d: -f6)"
+SYS_PYTHON="/usr/bin/python3"
+if [[ ! -x "${SYS_PYTHON}" ]]; then
+  SYS_PYTHON="$(command -v python3)"
+fi
 
 echo "[1/7] Creating 'gtbook' hardware permission group..."
 groupadd --system --force gtbook
@@ -26,8 +31,8 @@ if getent group input >/dev/null; then
 fi
 
 echo "[2/7] Installing Python package (gtbook-cc)..."
-python3 -m pip install --break-system-packages --no-build-isolation "${ROOT_DIR}" \
-  || python3 -m pip install --no-build-isolation "${ROOT_DIR}"
+"${SYS_PYTHON}" -m pip install --break-system-packages --no-build-isolation "${ROOT_DIR}" \
+  || "${SYS_PYTHON}" -m pip install --no-build-isolation "${ROOT_DIR}"
 
 echo "[3/7] Installing udev hardware & hwdb extra-key rules..."
 install -Dm644 "${ROOT_DIR}/packaging/99-gtbook-cc.rules" /etc/udev/rules.d/99-gtbook-cc.rules
