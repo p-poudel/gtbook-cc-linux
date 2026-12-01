@@ -33,6 +33,14 @@ fi
 echo "[2/7] Installing Python package (gtbook-cc)..."
 "${SYS_PYTHON}" -m pip install --break-system-packages --no-build-isolation "${ROOT_DIR}" \
   || "${SYS_PYTHON}" -m pip install --no-build-isolation "${ROOT_DIR}"
+PKG_LOC="$("${SYS_PYTHON}" -c "import gtbook_cc, pathlib; print(pathlib.Path(gtbook_cc.__file__).parent)" 2>/dev/null || true)"
+if [[ -n "${PKG_LOC}" && -d "${PKG_LOC}" ]]; then
+  chmod -R a+rX "${PKG_LOC}"
+fi
+if ! su -s /bin/sh "${TARGET_USER}" -c "${SYS_PYTHON} -c 'import gtbook_cc'" 2>/dev/null; then
+  echo "Warning: '${TARGET_USER}' could not import gtbook_cc from ${PKG_LOC:-unknown}."
+  echo "Check '${SYS_PYTHON} -c \"import sys; print(sys.path)\"' if using a non-standard Python."
+fi
 
 echo "[3/7] Installing udev hardware & hwdb extra-key rules..."
 install -Dm644 "${ROOT_DIR}/packaging/99-gtbook-cc.rules" /etc/udev/rules.d/99-gtbook-cc.rules
